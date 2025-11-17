@@ -1,0 +1,102 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Estrutura de um cômodo (nó da árvore binária)
+typedef struct Sala {
+    char nome[60];          // Nome do cômodo
+    struct Sala *esq;       // Caminho à esquerda
+    struct Sala *dir;       // Caminho à direita
+} Sala;
+
+// --------------------------------------------
+// FUNÇÃO PARA CRIAR UMA NOVA SALA (NÓ)
+// --------------------------------------------
+Sala* criarSala(const char* nome, Sala* esq, Sala* dir) {
+    Sala* nova = (Sala*) malloc(sizeof(Sala));
+    if (!nova) {
+        printf("Erro ao alocar memória!\n");
+        exit(1);
+    }
+
+    strcpy(nova->nome, nome);
+    nova->esq = esq;
+    nova->dir = dir;
+
+    return nova;
+}
+
+// --------------------------------------------
+// FUNÇÃO DE EXPLORAÇÃO INTERATIVA
+// --------------------------------------------
+void explorar(Sala* atual) {
+    char escolha;
+
+    while (1) {
+        printf("\nVocê está agora em: **%s**\n", atual->nome);
+
+        // Caso seja um nó-folha, fim da exploração
+        if (atual->esq == NULL && atual->dir == NULL) {
+            printf("Este é um cômodo final! Não há mais caminhos.\n");
+            break;
+        }
+
+        printf("Para onde deseja ir?\n");
+        printf(" - (e) Esquerda\n");
+        printf(" - (d) Direita\n");
+        printf("Escolha: ");
+        scanf(" %c", &escolha);
+
+        if (escolha == 'e' || escolha == 'E') {
+            if (atual->esq != NULL) {
+                atual = atual->esq;
+            } else {
+                printf("Não existe caminho à esquerda!\n");
+            }
+        }
+        else if (escolha == 'd' || escolha == 'D') {
+            if (atual->dir != NULL) {
+                atual = atual->dir;
+            } else {
+                printf("Não existe caminho à direita!\n");
+            }
+        }
+        else {
+            printf("Opção inválida! Tente novamente.\n");
+        }
+    }
+}
+
+// --------------------------------------------
+// FUNÇÃO PRINCIPAL
+// Aqui a mansão é construída automaticamente
+// --------------------------------------------
+int main() {
+
+    /*
+        Exemplo de estrutura da mansão:
+
+                     Hall de Entrada
+                    /                \
+             Sala de Estar         Cozinha
+               /       \                \
+         Biblioteca   Jardim          Despensa
+    */
+
+    // Criando nós-folha:
+    Sala* biblioteca = criarSala("Biblioteca", NULL, NULL);
+    Sala* jardim = criarSala("Jardim", NULL, NULL);
+    Sala* despensa = criarSala("Despensa", NULL, NULL);
+
+    // Criando níveis intermediários:
+    Sala* salaEstar = criarSala("Sala de Estar", biblioteca, jardim);
+    Sala* cozinha = criarSala("Cozinha", NULL, despensa);
+
+    // Raiz da árvore:
+    Sala* hallEntrada = criarSala("Hall de Entrada", salaEstar, cozinha);
+
+    printf("=== Detective Quest: Exploração da Mansão ===\n");
+    explorar(hallEntrada);
+
+    return 0;
+}
